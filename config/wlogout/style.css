@@ -1,0 +1,60 @@
+@import "colors.css";
+
+* {
+  font-family: "Inter", "Adwaita Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  background-image: none;
+  box-shadow: none;
+}
+
+window {
+  background-color: alpha(@bg_card, 0.52);
+}
+
+button {
+  color: @fg_bright;
+  background-color: alpha(@bg_card, 0.78);
+  border: 1px solid @border_col;
+  border-radius: 20px;
+  background-repeat: no-repeat;
+  background-position: center 38%;
+  background-size: 26%;
+  padding-top: 90px;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+button:focus,
+button:active,
+button:hover {
+  background-color: alpha(@accent, 0.22);
+  border-color: @accent;
+  color: @fg_bright;
+  outline-style: none;
+}
+
+#lock {
+  background-image: image(url("/usr/share/wlogout/icons/lock.png"));
+}
+
+#suspend {
+  background-image: image(url("/usr/share/wlogout/icons/suspend.png"));
+}
+
+#logout {
+  background-image: image(url("/usr/share/wlogout/icons/logout.png"));
+}
+
+#reboot {
+  background-image: image(url("/usr/share/wlogout/icons/reboot.png"));
+}
+
+#shutdown {
+  background-image: image(url("/usr/share/wlogout/icons/shutdown.png"));
+}
+
+#shutdown:hover,
+#shutdown:focus {
+  background-color: alpha(@red, 0.26);
+  border-color: @red;
+}

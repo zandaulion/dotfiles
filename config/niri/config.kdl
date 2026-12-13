@@ -1,0 +1,605 @@
+// Niri configuration — Fedora 45 laptop (2560x1600@144Hz) + multi-monitor setup
+// Docs: /usr/share/doc/niri/wiki/Configuration:-Introduction.md
+
+input {
+    keyboard {
+        xkb {
+            // Empty inherits system layout from localectl.
+            // To add layout switching with Super+Space later:
+            // layout "us,de"
+            // options "grp:win_space_toggle"
+        }
+        numlock
+    }
+
+    touchpad {
+        tap
+        dwt
+        natural-scroll
+    }
+
+    mouse {
+        // natural-scroll
+    }
+}
+
+// Built-in laptop display (144Hz + 125% scaling + on-demand VRR)
+output "eDP-1" {
+    mode "2560x1600@144.000"
+    scale 1.25
+    transform "normal"
+    variable-refresh-rate on-demand=true
+}
+
+// Cursor theme + auto-hide pointer while typing or watching videos
+cursor {
+    xcursor-theme "breeze_cursors"
+    xcursor-size 24
+    hide-when-typing
+    hide-after-inactive-ms 3000
+}
+
+// Ask apps (GTK/Qt/etc.) to omit client-side titlebars when possible
+prefer-no-csd
+
+layout {
+    gaps 8
+    background-color "transparent"
+    center-focused-column "on-overflow"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        off
+    }
+
+    border {
+        width 2
+        active-gradient from="#7aa2f7" to="#bb9af7" angle=45
+        inactive-color "#7aa2f738"
+    }
+
+    tab-indicator {
+        on
+        hide-when-single-tab
+        place-within-column
+        gap 6
+        width 4
+        length total-proportion=0.6
+        position "left"
+        gaps-between-tabs 4
+        corner-radius 8
+        active-gradient from="#7aa2f7" to="#bb9af7" angle=180
+        inactive-color "#414868"
+        urgent-color "#f7768e"
+    }
+
+    shadow {
+        on
+        softness 28
+        spread 4
+        offset x=0 y=6
+        color "#00000055"
+    }
+}
+
+// Overview zoom & backdrop
+overview {
+    zoom 0.45
+    backdrop-color "#161822"
+    workspace-shadow {
+        softness 45
+        spread 8
+        offset x=0 y=12
+        color "#00000066"
+    }
+}
+
+// Styled Alt+Tab live-preview switcher
+recent-windows {
+    open-delay-ms 80
+    debounce-ms 500
+
+    highlight {
+        active-color "#7aa2f744"
+        urgent-color "#f7768e55"
+        padding 24
+        corner-radius 14
+    }
+
+    previews {
+        max-height 420
+        max-scale 0.45
+    }
+}
+
+// Whole-desktop palette override (auto-updated live via Mod+Shift+T / waybar-theme.sh)
+include optional=true "theme.kdl"
+
+// Native Dual-Kawase blur (Niri 26.04)
+blur {
+    passes 3
+    offset 3
+    noise 0.02
+    saturation 1.4
+}
+
+// Smooth spring-physics & easing animations tuned for 144Hz
+animations {
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+
+    window-open {
+        duration-ms 220
+        curve "ease-out-expo"
+
+        custom-shader r"
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                float scale = mix(0.93, 1.0, p);
+                float lift = (1.0 - p) * 18.0 / max(size_geo.y, 1.0);
+                vec2 shifted = coords_geo.xy - vec2(0.0, lift);
+                vec3 coords = vec3((shifted - vec2(0.5)) / scale + vec2(0.5), 1.0);
+
+                if (coords.x < 0.0 || coords.x > 1.0 || coords.y < 0.0 || coords.y > 1.0) {
+                    return vec4(0.0);
+                }
+
+                vec3 coords_tex = niri_geo_to_tex * coords;
+                vec4 color = texture2D(niri_tex, coords_tex.st);
+                float alpha = smoothstep(0.0, 0.8, p);
+                return color * alpha;
+            }
+        "
+    }
+
+    window-close {
+        duration-ms 190
+        curve "ease-out-quad"
+
+        custom-shader r"
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                float scale = mix(1.0, 0.93, p);
+                float sink = p * 14.0 / max(size_geo.y, 1.0);
+                vec2 shifted = coords_geo.xy - vec2(0.0, sink);
+                vec3 coords = vec3((shifted - vec2(0.5)) / scale + vec2(0.5), 1.0);
+
+                if (coords.x < 0.0 || coords.x > 1.0 || coords.y < 0.0 || coords.y > 1.0) {
+                    return vec4(0.0);
+                }
+
+                vec3 coords_tex = niri_geo_to_tex * coords;
+                vec4 color = texture2D(niri_tex, coords_tex.st);
+                return color * (1.0 - p);
+            }
+        "
+    }
+
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=750 epsilon=0.0001
+    }
+
+    window-movement {
+        spring damping-ratio=1.0 stiffness=750 epsilon=0.0001
+    }
+
+    window-resize {
+        spring damping-ratio=1.0 stiffness=750 epsilon=0.0001
+    }
+
+    overview-open-close {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    }
+
+    config-notification-open-close {
+        spring damping-ratio=0.75 stiffness=900 epsilon=0.001
+    }
+
+    screenshot-ui-open {
+        duration-ms 180
+        curve "ease-out-quad"
+    }
+}
+
+// Session startup (kept inside Niri so GNOME stays completely untouched)
+// waybar and skwd-walld are managed by systemd user units (both scoped to skip GNOME)
+spawn-at-startup "swaync"
+spawn-at-startup "__HOME__/.config/niri/scripts/nightlight.sh" "autostart"
+// Replaced by skwd-walld.service (backup at config.kdl.bak-swaybg)
+// spawn-at-startup "swaybg" "-m" "fill" "-i" "__HOME__/.config/niri/current-wallpaper"
+spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
+spawn-at-startup "nm-applet" "--indicator"
+spawn-at-startup "blueman-applet"
+spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
+spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
+spawn-sh-at-startup "command -v wob >/dev/null && { rm -f \"$XDG_RUNTIME_DIR/wob.sock\"; mkfifo \"$XDG_RUNTIME_DIR/wob.sock\"; tail -f \"$XDG_RUNTIME_DIR/wob.sock\" | wob; }"
+spawn-sh-at-startup "swayidle -w timeout 300 '__HOME__/.config/niri/scripts/lock.sh' timeout 420 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors' before-sleep '__HOME__/.config/niri/scripts/lock.sh'"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// --- Window Rules ---
+
+// Rounded corners across all windows
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+// Subtle dim on inactive windows so active window stands out cleanly
+window-rule {
+    match is-active=false
+    opacity 0.94
+}
+
+// Spacious default width (2/3) for browser & IDE
+window-rule {
+    match app-id=r#"^org\.mozilla\.firefox$"#
+    match app-id=r#"^antigravity$"#
+    default-column-width { proportion 0.66667; }
+}
+
+// Clean half-width + frosted glass blur for Ptyxis terminal
+window-rule {
+    match app-id=r#"^org\.gnome\.Ptyxis$"#
+    default-column-width { proportion 0.5; }
+    background-effect {
+        blur true
+    }
+}
+
+// Blur behind translucent Alacritty windows
+window-rule {
+    match app-id=r#"^Alacritty$"#
+    background-effect {
+        blur true
+    }
+}
+
+// WezTerm initial configure workaround
+window-rule {
+    match app-id=r#"^org\.wezfurlong\.wezterm$"#
+    default-column-width {}
+}
+
+// Floating utility dialogs & PiP
+window-rule {
+    match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
+    open-floating true
+    default-column-width { fixed 720; }
+    default-window-height { fixed 500; }
+    opacity 0.94
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+    default-floating-position x=24 y=24 relative-to="bottom-right"
+}
+
+window-rule {
+    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^nm-connection-editor$"#
+    match app-id=r#"^polkit-mate-authentication-agent-1$"#
+    open-floating true
+    opacity 0.94
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// Hide password managers during screen sharing / screenshots
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    match app-id=r#"^Bitwarden$"#
+    match app-id=r#"^1Password$"#
+    block-out-from "screen-capture"
+}
+
+// --- Layer Rules (Niri 26.04 backdrop, blur & privacy) ---
+
+// Keep wallpaper visible inside the Mod+O Overview backdrop
+layer-rule {
+    match namespace="^wallpaper$"
+    match namespace="^skwd-paper-backdrop$"
+    match namespace="^skwd-paper-stationary$"
+    place-within-backdrop true
+}
+
+// Frosted glass blur behind Waybar, Fuzzel, and SwayNC
+layer-rule {
+    match namespace="^waybar$"
+    geometry-corner-radius 12
+    shadow {
+        on
+        softness 24
+        spread 2
+        offset x=0 y=4
+        color "#00000048"
+    }
+    background-effect {
+        blur true
+        xray false
+    }
+    popups {
+        geometry-corner-radius 10
+        background-effect {
+            blur true
+            xray false
+        }
+    }
+}
+
+layer-rule {
+    match namespace="^vicinae$"
+    geometry-corner-radius 10
+    shadow {
+        on
+        softness 32
+        spread 4
+        offset x=0 y=8
+        color "#00000066"
+    }
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^rofi$"
+    geometry-corner-radius 16
+    shadow {
+        on
+        softness 32
+        spread 4
+        offset x=0 y=8
+        color "#00000066"
+    }
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^launcher$"
+    geometry-corner-radius 14
+    shadow {
+        on
+        softness 32
+        spread 4
+        offset x=0 y=8
+        color "#00000066"
+    }
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^swaync-control-center$"
+    match namespace="^swaync-notification-window$"
+    block-out-from "screencast"
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^wob$"
+    geometry-corner-radius 10
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^waybar-calendar$"
+    geometry-corner-radius 16
+    shadow {
+        on
+        softness 32
+        spread 4
+        offset x=0 y=8
+        color "#00000066"
+    }
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^logout_dialog$"
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// --- Key Bindings ---
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Slash hotkey-overlay-title="Shortcut Cheatsheet" { spawn "__HOME__/.config/niri/scripts/cheatsheet.sh"; }
+    Mod+F1 hotkey-overlay-title="Shortcut Cheatsheet" { spawn "__HOME__/.config/niri/scripts/cheatsheet.sh"; }
+
+    // Core apps
+    Mod+T hotkey-overlay-title="Open Terminal (Ptyxis)" { spawn "ptyxis" "--new-window"; }
+    Mod+Return hotkey-overlay-title="Open Terminal (Ptyxis)" { spawn "ptyxis" "--new-window"; }
+    Mod+E hotkey-overlay-title="Open Files (Nautilus)" { spawn "nautilus" "--new-window"; }
+    Mod+D repeat=false hotkey-overlay-title="Command Palette (Vicinae)" { spawn "vicinae" "toggle"; }
+    Mod+Shift+D hotkey-overlay-title="App Launcher (Rofi)" { spawn "rofi" "-show" "drun"; }
+    Mod+N hotkey-overlay-title="Toggle Notification Center" { spawn "swaync-client" "-t" "-sw"; }
+    Mod+Alt+V hotkey-overlay-title="Clipboard History" { spawn-sh "cliphist list | rofi -dmenu -p '' -theme-str 'entry { placeholder: \"Clipboard history...\"; }' | cliphist decode | wl-copy"; }
+    Mod+Shift+W hotkey-overlay-title="Wallpaper Picker (Skwd-wall)" { spawn "skwd-wall-v2"; }
+    Mod+Shift+T hotkey-overlay-title="Desktop Theme Switcher" { spawn "__HOME__/.config/niri/scripts/waybar-theme.sh"; }
+    Super+Alt+L hotkey-overlay-title="Lock Screen" { spawn "__HOME__/.config/niri/scripts/lock.sh"; }
+
+    // Volume, Media & Brightness (with wob OSD when installed)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "__HOME__/.config/niri/scripts/osd.sh" "vol-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "__HOME__/.config/niri/scripts/osd.sh" "vol-down"; }
+    XF86AudioMute        allow-when-locked=true { spawn "__HOME__/.config/niri/scripts/osd.sh" "vol-mute"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+
+    XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next"; }
+
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "__HOME__/.config/niri/scripts/osd.sh" "bright-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "__HOME__/.config/niri/scripts/osd.sh" "bright-down"; }
+
+    // Overview & window closing
+    Mod+O repeat=false { toggle-overview; }
+    Mod+Q repeat=false { close-window; }
+
+    // Focus columns & windows
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+
+    // Move columns & windows
+    Mod+Ctrl+Left  { move-column-left; }
+    Mod+Ctrl+Down  { move-window-down; }
+    Mod+Ctrl+Up    { move-window-up; }
+    Mod+Ctrl+Right { move-column-right; }
+    Mod+Ctrl+H     { move-column-left; }
+    Mod+Ctrl+J     { move-window-down; }
+    Mod+Ctrl+K     { move-window-up; }
+    Mod+Ctrl+L     { move-column-right; }
+    Mod+Ctrl+Home  { move-column-to-first; }
+    Mod+Ctrl+End   { move-column-to-last; }
+
+    // Multi-monitor focus & move
+    Mod+Shift+Left  { focus-monitor-left; }
+    Mod+Shift+Down  { focus-monitor-down; }
+    Mod+Shift+Up    { focus-monitor-up; }
+    Mod+Shift+Right { focus-monitor-right; }
+    Mod+Shift+H     { focus-monitor-left; }
+    Mod+Shift+J     { focus-monitor-down; }
+    Mod+Shift+K     { focus-monitor-up; }
+    Mod+Shift+L     { focus-monitor-right; }
+
+    Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+J     { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+K     { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+L     { move-column-to-monitor-right; }
+
+    // Workspaces
+    Mod+Page_Down      { focus-workspace-down; }
+    Mod+Page_Up        { focus-workspace-up; }
+    Mod+U              { focus-workspace-down; }
+    Mod+I              { focus-workspace-up; }
+    Mod+Tab            { focus-workspace-previous; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+    Mod+Ctrl+U         { move-column-to-workspace-down; }
+    Mod+Ctrl+I         { move-column-to-workspace-up; }
+    Mod+Shift+Page_Down { move-workspace-down; }
+    Mod+Shift+Page_Up   { move-workspace-up; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+
+    // Mouse wheel workspace/column scrolling
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+WheelScrollRight     { focus-column-right; }
+    Mod+WheelScrollLeft      { focus-column-left; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Shift+WheelScrollUp   { focus-column-left; }
+
+    // Column stacking & tabbed mode
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma  { consume-window-into-column; }
+    Mod+Period { expel-window-from-column; }
+    Mod+W      { toggle-column-tabbed-display; }
+
+    // Sizing & layout
+    Mod+R       { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-column-width-back; }
+    Mod+Ctrl+R  { reset-window-height; }
+    Mod+Ctrl+Shift+R { switch-preset-window-height; }
+    Mod+F       { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+M       { maximize-window-to-edges; }
+    Mod+Ctrl+F  { expand-column-to-available-width; }
+    Mod+C       { center-column; }
+    Mod+Ctrl+C  { center-visible-columns; }
+
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // Floating
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    // Screenshots (built-in interactive UI)
+    Print      { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print  { screenshot-window; }
+
+    // Escape hatch for remote desktop / VMs
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // Session & Power Menu
+    Mod+Shift+E hotkey-overlay-title="Power Menu" { spawn "__HOME__/.config/niri/scripts/power-menu.sh"; }
+    Ctrl+Alt+Delete { quit; }
+    Mod+Shift+P     { power-off-monitors; }
+}

@@ -1,0 +1,19 @@
+/* Monochrome Glass */
+@define-color bg_bar      rgba(18, 18, 20, 0.72);
+@define-color bg_card     rgba(18, 18, 20, 0.86);
+@define-color bg_pill     rgba(44, 44, 48, 0.68);
+@define-color border_col  rgba(255, 255, 255, 0.18);
+@define-color fg_bright   #ffffff;
+@define-color fg          #e4e4e7;
+@define-color fg_dim      #a1a1aa;
+@define-color fg_muted    #71717a;
+@define-color fg_subtle   #52525b;
+@define-color accent      #f4f4f5;
+@define-color accent_fg   #121214;
+@define-color accent_alt  #d4d4d8;
+@define-color yellow      #e4e4e7;
+@define-color orange      #d4d4d8;
+@define-color green       #a3e635;
+@define-color aqua        #e4e4e7;
+@define-color purple      #d4d4d8;
+@define-color red         #f87171;

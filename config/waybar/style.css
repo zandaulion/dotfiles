@@ -1,0 +1,285 @@
+@import "colors.css";
+
+* {
+  font-family: "Inter", "Font Awesome 7 Free", "Font Awesome 7 Brands", "Adwaita Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: @bg_bar;
+  color: @fg;
+  border-radius: 12px;
+  border: 1px solid @border_col;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+  padding: 2px 6px;
+}
+
+/* --- Custom Glass Tooltips --- */
+
+tooltip {
+  background-color: @bg_card;
+  border: 1px solid @border_col;
+  border-radius: 10px;
+  color: @fg_bright;
+}
+
+tooltip label {
+  color: @fg_bright;
+  padding: 4px 8px;
+}
+
+/* --- Morphing Pill Workspaces --- */
+
+#workspaces {
+  background-color: alpha(@bg_pill, 0.55);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-right: 4px;
+}
+
+#workspaces button {
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  margin: 5px 4px;
+  border-radius: 999px;
+  background-color: alpha(@fg_muted, 0.55);
+  transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#workspaces button:hover {
+  background-color: @fg;
+}
+
+#workspaces button.active {
+  min-width: 24px;
+  background-color: @accent;
+}
+
+#workspaces button.urgent {
+  min-width: 16px;
+  background-color: @red;
+}
+
+#window {
+  padding: 0 10px;
+  color: @fg_dim;
+  font-weight: 500;
+}
+
+/* --- Center: Clock & Media --- */
+
+#clock {
+  color: @fg_bright;
+  font-weight: 600;
+  padding: 3px 14px;
+  border-radius: 9px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+#clock:hover {
+  background-color: alpha(@accent, 0.16);
+}
+
+#mpris {
+  background-color: alpha(@bg_pill, 0.58);
+  border: 1px solid alpha(@border_col, 0.7);
+  border-radius: 9px;
+  color: @accent_alt;
+  padding: 2px 12px;
+  margin-left: 6px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+#mpris:hover {
+  background-color: alpha(@accent, 0.18);
+}
+
+#mpris.paused {
+  color: @fg_muted;
+  background-color: alpha(@bg_pill, 0.38);
+}
+
+/* --- Right: Clean Grouped Glass Capsules --- */
+
+#hardware,
+#utils,
+#status,
+#actions {
+  background-color: alpha(@bg_pill, 0.55);
+  border-radius: 9px;
+  padding: 0 4px;
+  margin: 0 2px;
+}
+
+#custom-hardware-icon,
+#cpu,
+#memory,
+#temperature,
+#custom-utils-icon,
+#tray,
+#custom-nightlight,
+#idle_inhibitor,
+#custom-theme,
+#power-profiles-daemon,
+#backlight,
+#pulseaudio,
+#network,
+#battery,
+#custom-notification,
+#custom-power {
+  background-color: transparent;
+  border-radius: 7px;
+  padding: 2px 8px;
+  margin: 1px 1px;
+  color: @fg;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+#custom-hardware-icon:hover,
+#cpu:hover,
+#memory:hover,
+#temperature:hover,
+#custom-utils-icon:hover,
+#custom-nightlight:hover,
+#idle_inhibitor:hover,
+#custom-theme:hover,
+#power-profiles-daemon:hover,
+#backlight:hover,
+#pulseaudio:hover,
+#network:hover,
+#battery:hover,
+#custom-notification:hover {
+  background-color: alpha(@accent, 0.18);
+  color: @fg_bright;
+}
+
+/* Hardware drawer accents */
+#custom-hardware-icon {
+  color: @accent_alt;
+}
+
+#cpu {
+  color: @accent;
+}
+
+#memory {
+  color: @aqua;
+}
+
+#temperature {
+  color: @fg_dim;
+}
+
+#temperature.critical {
+  color: @red;
+  font-weight: 700;
+}
+
+/* Utils drawer accents */
+#custom-utils-icon {
+  color: @fg_dim;
+}
+
+#custom-theme {
+  color: @accent;
+}
+
+#custom-nightlight.on {
+  color: @yellow;
+}
+
+#custom-nightlight.warm {
+  background-color: alpha(@orange, 0.22);
+  color: @orange;
+}
+
+#custom-nightlight.off {
+  color: @fg_muted;
+}
+
+#idle_inhibitor.activated {
+  background-color: alpha(@orange, 0.22);
+  color: @orange;
+}
+
+/* Power profiles */
+#power-profiles-daemon.performance {
+  color: @orange;
+}
+
+#power-profiles-daemon.balanced {
+  color: @fg_dim;
+}
+
+#power-profiles-daemon.power-saver {
+  color: @green;
+}
+
+/* Audio & Network */
+#pulseaudio.muted {
+  color: @fg_muted;
+}
+
+#network {
+  padding: 3px 9px;
+}
+
+#network.disconnected {
+  color: @red;
+}
+
+/* Battery with critical pulse */
+#battery.charging,
+#battery.plugged {
+  color: @green;
+}
+
+#battery.warning:not(.charging) {
+  color: @yellow;
+}
+
+@keyframes pulse-critical {
+  0% {
+    background-color: alpha(@red, 0.12);
+    color: @red;
+  }
+  50% {
+    background-color: alpha(@red, 0.34);
+    color: @fg_bright;
+  }
+  100% {
+    background-color: alpha(@red, 0.12);
+    color: @red;
+  }
+}
+
+#battery.critical:not(.charging) {
+  color: @red;
+  font-weight: 700;
+  animation: pulse-critical 1.6s ease-in-out infinite;
+}
+
+/* Actions capsule */
+#custom-notification {
+  color: @aqua;
+  padding: 3px 9px;
+}
+
+#custom-power {
+  color: @red;
+  padding: 3px 9px;
+}
+
+#custom-power:hover {
+  background-color: alpha(@red, 0.22);
+  color: @fg_bright;
+}

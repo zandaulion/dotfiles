@@ -1,0 +1,22 @@
+# Never track backups, secrets, caches, or runtime state
+*.bak
+*.bak-*
+*.orig
+*.swp
+*~
+.DS_Store
+
+# Credentials & environment files
+*.env
+.env*
+*secret*
+*token*
+*credential*
+*.key
+*.pem
+*.p12
+
+# Caches & logs
+__pycache__/
+*.pyc
+*.log

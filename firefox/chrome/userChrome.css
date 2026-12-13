@@ -1,0 +1,41 @@
+/* Minimal Firefox Chrome for Vertical Tabs + Niri (prefer-no-csd) */
+
+/* Hide redundant window min/max/close buttons & empty top titlebar space */
+.titlebar-buttonbox-container,
+.titlebar-spacer {
+  display: none !important;
+}
+
+/* Slim, airy navigation toolbar */
+#nav-bar {
+  padding-block: 3px !important;
+  padding-inline: 6px !important;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent) !important;
+  box-shadow: none !important;
+}
+
+/* Sleek pill URL bar */
+#urlbar-background {
+  border-radius: 10px !important;
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background {
+  border-color: var(--focus-outline-color, AccentColor) !important;
+}
+
+/* Remove extra separator clutter around vertical sidebar */
+#sidebar-box {
+  border-inline-end: 1px solid color-mix(in srgb, currentColor 10%, transparent) !important;
+}
+
+#sidebar-splitter {
+  width: 1px !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Subtle rounded tabs in vertical sidebar */
+.tab-background {
+  border-radius: 8px !important;
+}

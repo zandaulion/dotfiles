@@ -1,0 +1,34 @@
+# Fedora 45 + Niri 26.04 Rice Packages
+#
+# Official Fedora repos:
+#   sudo dnf install $(grep -Ev '^\s*(#|$)' packages.txt)
+#
+# Optional COPR repos used in this setup:
+#   sudo dnf copr enable scottames/vicinae && sudo dnf install vicinae
+#   sudo dnf copr enable piixini/skwd-wall-v2 && sudo dnf install skwd-wall-v2
+
+niri
+waybar
+swaync
+rofi-wayland
+wob
+swaylock
+swayidle
+wlogout
+wlsunset
+cliphist
+wl-clipboard
+playerctl
+brightnessctl
+ImageMagick
+btop
+eza
+bat
+fastfetch
+jetbrains-mono-fonts-all
+papirus-icon-theme
+breeze-cursor-theme
+network-manager-applet
+blueman
+pavucontrol
+mate-polkit

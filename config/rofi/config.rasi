@@ -1,0 +1,17 @@
+configuration {
+    modes: "drun,window,run";
+    font: "Inter 11";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    terminal: "ptyxis --new-window";
+    drun-display-format: "{name}";
+    display-drun: "";
+    display-window: "";
+    display-run: "";
+    matching: "normal";
+    sort: true;
+    sorting-method: "fzf";
+    steal-focus: true;
+}
+
+@theme "__HOME__/.config/rofi/spotlight.rasi"

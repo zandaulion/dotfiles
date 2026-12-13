@@ -1,0 +1,19 @@
+/* Tokyo Night */
+@define-color bg_bar      rgba(22, 24, 34, 0.74);
+@define-color bg_card     rgba(22, 24, 34, 0.86);
+@define-color bg_pill     rgba(36, 40, 59, 0.68);
+@define-color border_col  rgba(122, 162, 247, 0.25);
+@define-color fg_bright   #e2e8f0;
+@define-color fg          #c0caf5;
+@define-color fg_dim      #a9b1d6;
+@define-color fg_muted    #787c99;
+@define-color fg_subtle   #4b526d;
+@define-color accent      #7aa2f7;
+@define-color accent_fg   #161822;
+@define-color accent_alt  #bb9af7;
+@define-color yellow      #e0af68;
+@define-color orange      #ff9e64;
+@define-color green       #9ece6a;
+@define-color aqua        #7dcfff;
+@define-color purple      #bb9af7;
+@define-color red         #f7768e;
