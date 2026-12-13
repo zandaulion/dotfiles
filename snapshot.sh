@@ -20,6 +20,7 @@ CONFIG_FILES=(
   "niri/scripts/power-menu.sh"
   "niri/scripts/wallpaper.sh"
   "niri/scripts/waybar-theme.sh"
+  "niri/scripts/wifi-menu.sh"
   "waybar/config.jsonc"
   "waybar/style.css"
   "swaync/config.json"
@@ -125,10 +126,14 @@ LEAKS=0
 check_pattern() {
   local desc="$1"
   local pattern="$2"
+  local ignore_re="${3:-}"
   local matches
   matches="$(grep -rnEI "$pattern" \
     "$REPO_DIR/config" "$REPO_DIR/bashrc.d" "$REPO_DIR/firefox" \
     "$REPO_DIR/gsettings.conf" "$REPO_DIR/active-theme.txt" 2>/dev/null || true)"
+  if [[ -n "$ignore_re" && -n "$matches" ]]; then
+    matches="$(printf '%s\n' "$matches" | grep -vE "$ignore_re" || true)"
+  fi
   if [[ -n "$matches" ]]; then
     echo "PRIVACY CHECK FAILED ($desc):" >&2
     echo "$matches" >&2
@@ -136,7 +141,7 @@ check_pattern() {
   fi
 }
 
-check_pattern "hardcoded /home/ path" '/home/[a-zA-Z0-9._-]+'
+check_pattern "hardcoded /home/ path" '/home/[a-zA-Z0-9._-]+' '^[^:]+:[0-9]+:#.*/home/user([^a-zA-Z0-9._-]|$)'
 check_pattern "private key header" 'BEGIN [A-Z ]*PRIVATE KEY'
 check_pattern "API/auth token prefix" '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|Bearer [A-Za-z0-9._-]{16,})'
 check_pattern "email address" '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'

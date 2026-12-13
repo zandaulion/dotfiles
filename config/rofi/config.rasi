@@ -2,7 +2,7 @@ configuration {
     modes: "drun,window,run";
     font: "Inter 11";
     show-icons: true;
-    icon-theme: "Adwaita";
+    icon-theme: "Papirus-Dark";
     terminal: "ptyxis --new-window";
     drun-display-format: "{name}";
     display-drun: "";

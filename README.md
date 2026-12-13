@@ -16,7 +16,7 @@ A cohesive, frosted-glass **Niri 26.04** Wayland desktop on **Fedora Workstation
 - **Unified Frosted-Glass Waybar**
   - Morphing pill workspace indicators (dots stretch smoothly into an accent pill when active).
   - Two hover drawers (`` CPU/RAM/temp → click for transparent `btop`; `` tray, Night Light, stay-awake, theme switcher).
-  - Built-in `power-profiles-daemon` (`tuned-ppd`), icon-only network with live bandwidth tooltip, styled glass tooltips, and pulsing critical battery indicator.
+  - Built-in `power-profiles-daemon` (`tuned-ppd`), icon-only network with live bandwidth tooltip + frosted Rofi Wi-Fi scanner (`wifi-menu.sh`), styled glass tooltips, and pulsing critical battery indicator.
 - **One-Key Whole-Desktop Theme Switcher (`Mod+Shift+T`)**
   - Six curated themes (**Monochrome Glass**, **Tokyo Night**, **Catppuccin Mocha**, **Gruvbox Dark**, **Nord**, **Rosé Pine**).
   - Switching updates **Waybar, Calendar Popup, Niri borders/tabs/overview, SwayNC, Rofi, Wob, Swaylock, Wlogout, and Vicinae** live in one shot.

@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Prefer hyprlock (native parallel fingerprint + password unlock)
+if command -v hyprlock >/dev/null 2>&1; then
+  if [[ "${1:-}" == "--prep-only" ]]; then
+    exit 0
+  fi
+  # Avoid spawning duplicate instances (e.g., power-menu + swayidle before-sleep)
+  if pgrep -x hyprlock >/dev/null 2>&1; then
+    exit 0
+  fi
+  # Detach like `swaylock -f` so callers like `lock.sh && systemctl suspend`
+  # and `swayidle before-sleep` lock immediately and then continue cleanly.
+  setsid -f hyprlock --immediate-render </dev/null >/dev/null 2>&1
+  sleep 0.4
+  exit 0
+fi
+
 WALL_LINK="$HOME/.config/niri/current-wallpaper"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/swaylock-blur"
 mkdir -p "$CACHE_DIR"
