@@ -324,16 +324,16 @@ layer-rule {
     place-within-backdrop true
 }
 
-// Frosted glass blur behind Waybar, Fuzzel, and SwayNC
+// Whisper-faint frosted glass bar + blurred tooltips & popups
 layer-rule {
     match namespace="^waybar$"
     geometry-corner-radius 12
     shadow {
         on
-        softness 24
-        spread 2
-        offset x=0 y=4
-        color "#00000048"
+        softness 18
+        spread 1
+        offset x=0 y=3
+        color "#00000030"
     }
     background-effect {
         blur true
