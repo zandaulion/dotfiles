@@ -1,19 +1,19 @@
-/* Gruvbox Dark */
-@define-color bg_bar      rgba(29, 32, 33, 0.78);
-@define-color bg_card     rgba(29, 32, 33, 0.88);
-@define-color bg_pill     rgba(60, 56, 54, 0.72);
-@define-color border_col  rgba(250, 189, 47, 0.26);
-@define-color fg_bright   #fbf1c7;
-@define-color fg          #ebdbb2;
-@define-color fg_dim      #bdae93;
-@define-color fg_muted    #928374;
-@define-color fg_subtle   #665c54;
-@define-color accent      #fabd2f;
-@define-color accent_fg   #1d2021;
-@define-color accent_alt  #fe8019;
-@define-color yellow      #fabd2f;
-@define-color orange      #fe8019;
-@define-color green       #b8bb26;
-@define-color aqua        #8ec07c;
-@define-color purple      #d3869b;
-@define-color red         #fb4934;
+/* Rosé Pine */
+@define-color bg_bar      rgba(25, 23, 36, 0.78);
+@define-color bg_card     rgba(25, 23, 36, 0.88);
+@define-color bg_pill     rgba(38, 35, 58, 0.74);
+@define-color border_col  rgba(235, 188, 186, 0.26);
+@define-color fg_bright   #e0def4;
+@define-color fg          #e0def4;
+@define-color fg_dim      #908caa;
+@define-color fg_muted    #6e6a86;
+@define-color fg_subtle   #524f67;
+@define-color accent      #ebbcba;
+@define-color accent_fg   #191724;
+@define-color accent_alt  #f6c177;
+@define-color yellow      #f6c177;
+@define-color orange      #ea9a97;
+@define-color green       #9ccfd8;
+@define-color aqua        #31748f;
+@define-color purple      #c4a7e7;
+@define-color red         #eb6f92;
